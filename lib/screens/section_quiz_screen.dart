@@ -278,28 +278,37 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
   @override
   void initState() {
     super.initState();
+    // Работаем с копией списка, чтобы не мутировать данные родителя
     List<Account> shuffled = List.from(widget.accounts)..shuffle(Random());
     if (widget.level == 1) {
       leftItems = List.from(shuffled);
       rightItems = List.from(shuffled)..shuffle(Random());
     } else {
-      widget.accounts.clear();
-      widget.accounts.addAll(shuffled);
+      // Работаем с копией, чтобы не мутировать список родителя
+      _playAccounts = shuffled;
       _prepareQuestion();
     }
   }
 
+  List<Account> _playAccounts = [];
+
+  @override
+  void dispose() {
+    inputController.dispose();
+    super.dispose();
+  }
+
   void _prepareQuestion() {
-    final currentAcc = widget.accounts[currentIndex];
+    final currentAcc = _playAccounts[currentIndex];
     
     if (widget.level == 2) {
       currentQuestion = 'Как называется счет ${currentAcc.num}?';
       currentCorrectAnswer = currentAcc.name;
-      currentOptions = [currentAcc.name, ...widget.accounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.name)]..shuffle();
+      currentOptions = [currentAcc.name, ..._playAccounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.name)]..shuffle();
     } else if (widget.level == 3) {
       currentQuestion = 'Какой номер у счета «${currentAcc.name}»?';
       currentCorrectAnswer = currentAcc.num;
-      currentOptions = [currentAcc.num, ...widget.accounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.num)]..shuffle();
+      currentOptions = [currentAcc.num, ..._playAccounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.num)]..shuffle();
     } else if (widget.level == 4) {
       currentQuestion = 'Введите номер счета «${currentAcc.name}»';
       currentCorrectAnswer = currentAcc.num;
@@ -413,7 +422,7 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
 
     Future.delayed(const Duration(milliseconds: 1200), () {
       if (!mounted) return;
-      if (currentIndex < widget.accounts.length - 1) {
+      if (currentIndex < _playAccounts.length - 1) {
         setState(() {
           currentIndex++;
           isAnswered = false;
