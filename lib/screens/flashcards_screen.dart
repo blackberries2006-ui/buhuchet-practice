@@ -53,6 +53,8 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
         children: [
           if (favCount > 0)
             GestureDetector(
+              // Долгое нажатие — всплывающее описание избранного и режима «Освоено»
+              onLongPress: () => _showSectionLegend(context),
               onTap: () async {
                 await Navigator.push(
                   context,
@@ -124,114 +126,240 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
             final unlearned = stat?['unlearned'] ?? 0;
             final progress = total > 0 ? mastered / total : 0.0;
 
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: isDark ? AppTheme.darkSurface : Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: isDark
-                    ? Border.all(color: Colors.white.withOpacity(0.05))
-                    : Border.all(color: Colors.black.withOpacity(0.05)),
-                boxShadow: [
-                  if (!isDark)
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    )
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
+            return GestureDetector(
+              // Долгое нажатие на раздел — всплывающее описание обозначений
+              onLongPress: () => _showSectionLegend(context),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: isDark ? AppTheme.darkSurface : Colors.white,
                   borderRadius: BorderRadius.circular(24),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => FlashcardDeckScreen(
-                          sectionName: section,
-                          isFavoritesMode: false,
+                  border: isDark
+                      ? Border.all(color: Colors.white.withOpacity(0.05))
+                      : Border.all(color: Colors.black.withOpacity(0.05)),
+                  boxShadow: [
+                    if (!isDark)
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      )
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(24),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => FlashcardDeckScreen(
+                            sectionName: section,
+                            isFavoritesMode: false,
+                          ),
                         ),
-                      ),
-                    ).then((_) => setState(() {}));
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: iconColor.withOpacity(0.15),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(iconData, color: iconColor, size: 28),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                section,
-                                style: TextStyle(fontWeight: FontWeight.w700, color: textColor, fontSize: 16),
-                              ),
-                            ),
-                            const Icon(Icons.chevron_right_rounded, color: AppTheme.textGrey),
-                          ],
-                        ),
-                        // Блок статистики (только для 8 основных разделов)
-                        if (!isAll) ...[
-                          const SizedBox(height: 12),
+                      ).then((_) => setState(() {}));
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text('Освоено: $mastered', style: const TextStyle(fontSize: 11, color: AppTheme.success, fontWeight: FontWeight.w600)),
-                              Text('В процессе: $learning', style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w600)),
-                              Text('Осталось: $unlearned', style: const TextStyle(fontSize: 11, color: AppTheme.textGrey, fontWeight: FontWeight.w600)),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: iconColor.withOpacity(0.15),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(iconData, color: iconColor, size: 28),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(
+                                  section,
+                                  style: TextStyle(fontWeight: FontWeight.w700, color: textColor, fontSize: 16),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.help_outline_rounded, color: AppTheme.textGrey, size: 22),
+                                tooltip: 'Как читать эту статистику',
+                                onPressed: () => _showSectionLegend(context),
+                              ),
+                              const Icon(Icons.chevron_right_rounded, color: AppTheme.textGrey),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          // Кастомный прогресс-бар (как на скриншоте)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Stack(
+                          // Блок статистики (только для 8 основных разделов)
+                          if (!isAll) ...[
+                            const SizedBox(height: 12),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Container(
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: isDark ? Colors.white12 : Colors.grey.shade200,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                FractionallySizedBox(
-                                  widthFactor: progress,
-                                  child: Container(
+                                Text('Освоено: $mastered', style: const TextStyle(fontSize: 11, color: AppTheme.success, fontWeight: FontWeight.w600)),
+                                Text('В процессе: $learning', style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w600)),
+                                Text('Осталось: $unlearned', style: const TextStyle(fontSize: 11, color: AppTheme.textGrey, fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            // Кастомный прогресс-бар (как на скриншоте)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Stack(
+                                children: [
+                                  Container(
                                     height: 10,
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [iconColor, iconColor.withOpacity(0.7)],
-                                        begin: Alignment.centerLeft,
-                                        end: Alignment.centerRight,
-                                      ),
+                                      color: isDark ? Colors.white12 : Colors.grey.shade200,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  FractionallySizedBox(
+                                    widthFactor: progress,
+                                    child: Container(
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [iconColor, iconColor.withOpacity(0.7)],
+                                          begin: Alignment.centerLeft,
+                                          end: Alignment.centerRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
               ),
             );
           }),
+          const SizedBox(height: 8),
+          // Подсказка о том, как открыть описание обозначений
+          Center(
+            child: Text(
+              'Зажмите раздел, чтобы узнать, что означают закладка и звёздочка',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: AppTheme.textGrey.withOpacity(0.8)),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  /// Всплывающее окно с описанием обозначений карточек:
+  /// закладка слева (избранное), звёздочка справа (счётчик правильных ответов)
+  /// и как работает режим «Освоено».
+  void _showSectionLegend(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
+    Color textColor = isDark ? Colors.white : AppTheme.ink;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: AppTheme.textGrey.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Text(
+              'Как устроены карточки',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+            ),
+            const SizedBox(height: 20),
+            _legendItem(
+              icon: Icons.bookmark_rounded,
+              iconColor: Colors.amber,
+              title: 'Закладка слева — Избранное',
+              text: 'Нажмите на закладку на карточке, чтобы добавить счёт в избранное. '
+                  'Все избранные карточки собираются в раздел «Повторить избранное» — '
+                  'так вы можете тренировать только то, что хотите запомнить лучше всего.',
+            ),
+            const SizedBox(height: 16),
+            _legendItem(
+              icon: Icons.star_rounded,
+              iconColor: Colors.amber,
+              title: 'Звёздочка справа — Счётчик правильных ответов',
+              text: 'Числа вида «2/4» показывают, сколько раз вы правильно ответили на эту карточку. '
+                  'Каждый верный ответ («Знал») увеличивает счётчик на 1, а ошибка («Не знал») сбрасывает его до нуля.',
+            ),
+            const SizedBox(height: 16),
+            _legendItem(
+              icon: Icons.verified_rounded,
+              iconColor: AppTheme.success,
+              title: 'Как работает режим «Освоено»',
+              text: 'Карточка считается освоенной, когда её счётчик достигает 4/4. '
+                  'При этом интервалы повторения растут: после 1-го верного ответа карточка вернётся через 1 день, '
+                  'после 2-го — через 3 дня, после 3-го — через 7 дней, после 4-го — через 14 дней. '
+                  'Если ответить неправильно — счёт обнулится и карточка вернётся в колоду быстрее. '
+                  'Раздел полностью «Освоен», когда все его карточки имеют 4/4.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _legendItem({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String text,
+  }) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.15),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: iconColor, size: 22),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: isDark ? Colors.white70 : AppTheme.textGrey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -524,7 +652,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Иконка закладки
+                                  // Иконка закладки — по тапу открывает описание избранного
                                   GestureDetector(
                                     onTap: () async {
                                       await pm.toggleFavorite(currentAccount.num);
@@ -534,6 +662,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                                          if (deck.isEmpty) currentIndex = 0;
                                       }
                                     },
+                                    onLongPress: () => _showCardLegend(context, currentCard: true),
                                     child: Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), shape: BoxShape.circle),
@@ -544,22 +673,25 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                                       ),
                                     ),
                                   ),
-                                  // Счетчик прогресса
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withOpacity(0.2),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          '$cardScore/4',
-                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                                        ),
-                                      ],
+                                  // Счетчик прогресса — по нажатию открывает описание счётчика и режима освоено
+                                  GestureDetector(
+                                    onTap: () => _showCardLegend(context, currentCard: true),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withOpacity(0.2),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            '$cardScore/4',
+                                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -681,6 +813,111 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Всплывающее окно с описанием обозначений прямо на карточке:
+  /// закладка слева (избранное), звёздочка справа (счётчик правильных ответов)
+  /// и как работает режим «Освоено».
+  void _showCardLegend(BuildContext context, {bool currentCard = false}) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
+    Color textColor = isDark ? Colors.white : AppTheme.ink;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: AppTheme.textGrey.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Text(
+              'Обозначения на карточке',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+            ),
+            const SizedBox(height: 20),
+            _deckLegendItem(
+              icon: Icons.bookmark_rounded,
+              iconColor: Colors.amber,
+              title: 'Закладка слева — Избранное',
+              text: 'Нажмите на закладку, чтобы добавить (или убрать) этот счёт в избранное. '
+                  'Избранные карточки доступны в режиме «Повторить избранное».',
+            ),
+            const SizedBox(height: 16),
+            _deckLegendItem(
+              icon: Icons.star_rounded,
+              iconColor: Colors.amber,
+              title: 'Звёздочка справа — Счётчик правильных ответов',
+              text: 'Формат «N/4» — это количество правильных ответов («Знал») по текущей карточке. '
+                  'Верный ответ увеличивает счётчик, ошибка («Не знал») сбрасывает его до нуля.',
+            ),
+            const SizedBox(height: 16),
+            _deckLegendItem(
+              icon: Icons.verified_rounded,
+              iconColor: AppTheme.success,
+              title: 'Как работает режим «Освоено»',
+              text: 'Карточка становится «Освоенной», когда вы 4 раза отвечаете на неё правильно (4/4). '
+                  'Интервалы повторения при этом растут: 1 день → 3 дня → 7 дней → 14 дней. '
+                  'Раздел считается освоенным, когда все его карточки достигли 4/4.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _deckLegendItem({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String text,
+  }) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.15),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, color: iconColor, size: 22),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: isDark ? Colors.white70 : AppTheme.textGrey,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
