@@ -9,7 +9,8 @@ import '../services/progress_manager.dart';
 class FlashcardsScreen extends StatefulWidget {
   final bool isFavoritesMode;
   final bool isSmartMode;
-  const FlashcardsScreen({super.key, this.isFavoritesMode = false, this.isSmartMode = false});
+  final int? sectionIndex;
+  const FlashcardsScreen({super.key, this.isFavoritesMode = false, this.isSmartMode = false, this.sectionIndex});
 
   @override
   State<FlashcardsScreen> createState() => _FlashcardsScreenState();
@@ -21,6 +22,29 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
   // Индекс раздела, для которого сейчас показано описание. -1 — описаний нет.
   int _expandedIndex = -1;
   String _expandedSectionName = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // Если экран открыт из режима «Уроки» с указанием раздела —
+    // сразу раскрываем его описание.
+    final idx = widget.sectionIndex;
+    if (idx != null && idx >= 0 && idx < sectionsInfo.length) {
+      _expandedIndex = idx + 1; // +1, т.к. нулевой элемент списка — «Все разделы»
+      _expandedSectionName = sectionsInfo[idx].title;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scrollController.jumpTo(60.0 + _expandedIndex * 150.0);
+      });
+    }
+  }
+
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _toggleDescription(int index, String sectionName) {
     setState(() {
@@ -63,6 +87,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
         centerTitle: true,
       ),
       body: ListView(
+        controller: _scrollController,
         padding: const EdgeInsets.all(20),
         children: [
           if (favCount > 0)
