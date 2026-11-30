@@ -53,8 +53,6 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
         children: [
           if (favCount > 0)
             GestureDetector(
-              // Долгое нажатие — всплывающее описание избранного и режима «Освоено»
-              onLongPress: () => _showSectionLegend(context, anchorKey: _anchorFor(const ValueKey('fav-section'))),
               behavior: HitTestBehavior.translucent,
               onTap: () async {
                 await Navigator.push(
@@ -129,8 +127,6 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
             final progress = total > 0 ? mastered / total : 0.0;
 
             return GestureDetector(
-              // Долгое нажатие на раздел — всплывающее описание обозначений
-              onLongPress: () => _showSectionLegend(context, anchorKey: _anchorFor(ValueKey('section-$index'))),
               behavior: HitTestBehavior.translucent,
               child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
@@ -154,8 +150,6 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(24),
-                    // Долгое нажатие на саму плитку раздела — описание обозначений
-                    onLongPress: () => _showSectionLegend(context, anchorKey: _anchorFor(ValueKey('section-$index'))),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -191,7 +185,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                               ),
                               IconButton(
                                 key: ValueKey('help-$index'),
-                                icon: const Icon(Icons.help_outline_rounded, color: AppTheme.textGrey, size: 22),
+                                icon: const Icon(Icons.info_outline_rounded, color: AppTheme.textGrey, size: 22),
                                 tooltip: 'Как читать эту статистику',
                                 onPressed: () => _showSectionLegend(context, anchorKey: _anchorFor(ValueKey('section-$index'))),
                               ),
@@ -249,10 +243,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
             );
           }),
           const SizedBox(height: 8),
-          // Подсказка о том, как открыть описание обозначений
+          // Подсказка о кнопке с описанием обозначений
           Center(
             child: Text(
-              'Зажмите раздел, чтобы узнать, что означают закладка и звёздочка',
+              'Нажмите на ℹ️ в разделе, чтобы узнать, что означают закладка и звёздочка',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: AppTheme.textGrey.withOpacity(0.8)),
             ),
@@ -741,7 +735,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  // Иконка закладки — по тапу открывает описание избранного
+                                  // Иконка закладки — по тапу добавляет/убирает избранное
                                   GestureDetector(
                                     onTap: () async {
                                       await pm.toggleFavorite(currentAccount.num);
@@ -751,7 +745,6 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                                          if (deck.isEmpty) currentIndex = 0;
                                       }
                                     },
-                                    onLongPress: () => _showCardLegend(context, currentCard: true),
                                     child: Container(
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), shape: BoxShape.circle),
