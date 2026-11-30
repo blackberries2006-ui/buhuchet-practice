@@ -5,6 +5,8 @@ import '../theme/app_theme.dart';
 import '../services/progress_manager.dart';
 import '../models/account.dart';
 import '../data/accounts_data.dart';
+import '../data/sections_data.dart';
+import '../widgets/confetti_burst.dart';
 
 class SectionQuizScreen extends StatefulWidget {
   final String sectionName;
@@ -314,6 +316,13 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
       if (widget.level == 4) {
         pm.completeStep('sec_${widget.sectionIndex}_main');
       }
+
+      // КОНФЕТТИ: запускаем праздничную анимацию в цветах раздела.
+      final sectionColor = (widget.sectionIndex >= 0 &&
+              widget.sectionIndex < sectionsInfo.length)
+          ? sectionsInfo[widget.sectionIndex].color
+          : AppTheme.primary;
+      ConfettiBurst.show(context, sectionColor: sectionColor);
     }
 
     showDialog(
