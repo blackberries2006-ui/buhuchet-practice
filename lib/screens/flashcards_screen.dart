@@ -5,6 +5,7 @@ import '../models/account.dart';
 import '../theme/app_theme.dart';
 import '../data/sections_data.dart';
 import '../services/progress_manager.dart';
+import '../widgets/animated_backgrounds.dart';
 
 class FlashcardsScreen extends StatefulWidget {
   final bool isFavoritesMode;
@@ -41,195 +42,216 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     final detailedStats = pm.getDetailedSectionStats();
 
     return Scaffold(
-      backgroundColor: isDark ? AppTheme.darkCanvas : AppTheme.lightCanvas,
-      appBar: AppBar(
-        title: Text('Карточки', style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      // Прозрачный фон — анимированные символы видны под контентом.
+      backgroundColor: Colors.transparent,
+      body: Stack(
         children: [
-          if (favCount > 0)
-            GestureDetector(
-              onTap: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const FlashcardDeckScreen(
-                      sectionName: 'Избранное',
-                      isFavoritesMode: true,
-                    ),
-                  ),
-                );
-                setState(() {});
-              },
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 20),
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.amber.shade700, Colors.orange.shade400],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orangeAccent.withOpacity(0.4),
-                      blurRadius: 15,
-                      offset: const Offset(0, 8),
-                    )
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), shape: BoxShape.circle),
-                      child: const Icon(Icons.bookmark_rounded, color: Colors.white, size: 28),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Повторить избранное', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
-                          const SizedBox(height: 4),
-                          Text('$favCount счетов добавлено', style: const TextStyle(fontSize: 14, color: Colors.white70)),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded, color: Colors.white),
-                  ],
-                ),
-              ),
+          // Анимированный фон всплывающих символов (₽, %, Дт, Кт...).
+          Positioned.fill(
+            child: OptionalBackground(
+              background: const ColoredBox(color: Colors.transparent),
+              child: FloatingSymbolsBackground(),
             ),
-          
-          ...sections.asMap().entries.map((entry) {
-            final index = entry.key;
-            final section = entry.value;
-            final isAll = index == 0;
-            
-            final info = isAll ? null : sectionsInfo[index - 1];
-            final iconData = isAll ? Icons.all_inclusive_rounded : info!.icon;
-            final iconColor = isAll ? AppTheme.primary : info!.color;
-
-            // Статистика для конкретного раздела (только для 8 основных)
-            final stat = isAll ? null : detailedStats[section];
-            final total = stat?['total'] ?? 0;
-            final mastered = stat?['mastered'] ?? 0;
-            final learning = stat?['learning'] ?? 0;
-            final unlearned = stat?['unlearned'] ?? 0;
-            final progress = total > 0 ? mastered / total : 0.0;
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: isDark ? AppTheme.darkSurface : Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: isDark
-                    ? Border.all(color: Colors.white.withOpacity(0.05))
-                    : Border.all(color: Colors.black.withOpacity(0.05)),
-                boxShadow: [
-                  if (!isDark)
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    )
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(24),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => FlashcardDeckScreen(
-                          sectionName: section,
-                          isFavoritesMode: false,
-                        ),
-                      ),
-                    ).then((_) => setState(() {}));
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: iconColor.withOpacity(0.15),
-                                shape: BoxShape.circle,
+          ),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                AppBar(
+                  title: Text('Карточки', style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  centerTitle: true,
+                ),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      if (favCount > 0)
+                        GestureDetector(
+                          onTap: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const FlashcardDeckScreen(
+                                  sectionName: 'Избранное',
+                                  isFavoritesMode: true,
+                                ),
                               ),
-                              child: Icon(iconData, color: iconColor, size: 28),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Text(
-                                section,
-                                style: TextStyle(fontWeight: FontWeight.w700, color: textColor, fontSize: 16),
+                            );
+                            setState(() {});
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 20),
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Colors.amber.shade700, Colors.orange.shade400],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.orangeAccent.withOpacity(0.4),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 8),
+                                )
+                              ],
                             ),
-                            const Icon(Icons.chevron_right_rounded, color: AppTheme.textGrey),
-                          ],
-                        ),
-                        // Блок статистики (только для 8 основных разделов)
-                        if (!isAll) ...[
-                          const SizedBox(height: 12),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Освоено: $mastered', style: const TextStyle(fontSize: 11, color: AppTheme.success, fontWeight: FontWeight.w600)),
-                              Text('В процессе: $learning', style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w600)),
-                              Text('Осталось: $unlearned', style: const TextStyle(fontSize: 11, color: AppTheme.textGrey, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          // Кастомный прогресс-бар (как на скриншоте)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Stack(
+                            child: Row(
                               children: [
                                 Container(
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: isDark ? Colors.white12 : Colors.grey.shade200,
-                                    borderRadius: BorderRadius.circular(10),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), shape: BoxShape.circle),
+                                  child: const Icon(Icons.bookmark_rounded, color: Colors.white, size: 28),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text('Повторить избранное', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                                      const SizedBox(height: 4),
+                                      Text('$favCount счетов добавлено', style: const TextStyle(fontSize: 14, color: Colors.white70)),
+                                    ],
                                   ),
                                 ),
-                                FractionallySizedBox(
-                                  widthFactor: progress,
-                                  child: Container(
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [iconColor, iconColor.withOpacity(0.7)],
-                                        begin: Alignment.centerLeft,
-                                        end: Alignment.centerRight,
-                                      ),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                  ),
-                                ),
+                                const Icon(Icons.chevron_right_rounded, color: Colors.white),
                               ],
                             ),
                           ),
-                        ],
-                      ],
-                    ),
+                        ),
+
+                      ...sections.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final section = entry.value;
+                        final isAll = index == 0;
+
+                        final info = isAll ? null : sectionsInfo[index - 1];
+                        final iconData = isAll ? Icons.all_inclusive_rounded : info!.icon;
+                        final iconColor = isAll ? AppTheme.primary : info!.color;
+
+                        // Статистика для конкретного раздела (только для 8 основных)
+                        final stat = isAll ? null : detailedStats[section];
+                        final total = stat?['total'] ?? 0;
+                        final mastered = stat?['mastered'] ?? 0;
+                        final learning = stat?['learning'] ?? 0;
+                        final unlearned = stat?['unlearned'] ?? 0;
+                        final progress = total > 0 ? mastered / total : 0.0;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: isDark ? AppTheme.darkSurface : Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            border: isDark
+                                ? Border.all(color: Colors.white.withOpacity(0.05))
+                                : Border.all(color: Colors.black.withOpacity(0.05)),
+                            boxShadow: [
+                              if (!isDark)
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.03),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                )
+                            ],
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(24),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => FlashcardDeckScreen(
+                                      sectionName: section,
+                                      isFavoritesMode: false,
+                                    ),
+                                  ),
+                                ).then((_) => setState(() {}));
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(12),
+                                          decoration: BoxDecoration(
+                                            color: iconColor.withOpacity(0.15),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(iconData, color: iconColor, size: 28),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          child: Text(
+                                            section,
+                                            style: TextStyle(fontWeight: FontWeight.w700, color: textColor, fontSize: 16),
+                                          ),
+                                        ),
+                                        const Icon(Icons.chevron_right_rounded, color: AppTheme.textGrey),
+                                      ],
+                                    ),
+                                    // Блок статистики (только для 8 основных разделов)
+                                    if (!isAll) ...[
+                                      const SizedBox(height: 12),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text('Освоено: $mastered', style: const TextStyle(fontSize: 11, color: AppTheme.success, fontWeight: FontWeight.w600)),
+                                          Text('В процессе: $learning', style: const TextStyle(fontSize: 11, color: AppTheme.warning, fontWeight: FontWeight.w600)),
+                                          Text('Осталось: $unlearned', style: const TextStyle(fontSize: 11, color: AppTheme.textGrey, fontWeight: FontWeight.w600)),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      // Кастомный прогресс-бар (как на скриншоте)
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Stack(
+                                          children: [
+                                            Container(
+                                              height: 10,
+                                              decoration: BoxDecoration(
+                                                color: isDark ? Colors.white12 : Colors.grey.shade200,
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            FractionallySizedBox(
+                                              widthFactor: progress,
+                                              child: Container(
+                                                height: 10,
+                                                decoration: BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    colors: [iconColor, iconColor.withOpacity(0.7)],
+                                                    begin: Alignment.centerLeft,
+                                                    end: Alignment.centerRight,
+                                                  ),
+                                                  borderRadius: BorderRadius.circular(10),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
-              ),
-            );
-          }),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -242,7 +264,7 @@ class FlashcardDeckScreen extends StatefulWidget {
   final bool isSmartMode;
 
   const FlashcardDeckScreen({
-    super.key, 
+    super.key,
     required this.sectionName,
     this.isFavoritesMode = false,
     this.isSmartMode = false,
@@ -300,7 +322,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
 
   void nextCard(bool known) {
     final currentAccount = deck[currentIndex];
-    
+
     if (!_firstAnswers.containsKey(currentAccount.num)) {
       _firstAnswers[currentAccount.num] = known;
     }
@@ -314,8 +336,8 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
     } else {
       pm.updateCardProgress(currentAccount.num, false);
       setState(() {
-        deck.add(currentAccount); 
-        currentIndex++; 
+        deck.add(currentAccount);
+        currentIndex++;
         resetCard();
       });
     }
@@ -339,7 +361,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
 
       final totalUnique = _firstAnswers.length;
       final percent = totalUnique > 0 ? (finalKnown / totalUnique * 100).round() : 0;
-      
+
       // ВАЖНО: Если это умный режим и пройдено 70% и больше — ЗАВЕРШАЕМ ДЕНЬ
       if (widget.isSmartMode && percent >= 70) {
          pm.completeSmartDay();
@@ -350,9 +372,9 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
       return Scaffold(
         backgroundColor: isDark ? AppTheme.darkCanvas : AppTheme.lightCanvas,
         appBar: AppBar(
-          title: Text(title), 
-          backgroundColor: Colors.transparent, 
-          elevation: 0, 
+          title: Text(title),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           iconTheme: IconThemeData(color: textColor)
         ),
         body: Center(
@@ -362,17 +384,17 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  deck.isEmpty ? Icons.bookmark_border_rounded : Icons.celebration_rounded, 
-                  size: 80, 
+                  deck.isEmpty ? Icons.bookmark_border_rounded : Icons.celebration_rounded,
+                  size: 80,
                   color: AppTheme.primary
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  deck.isEmpty ? 'В избранном пока пусто' : 'Колода пройдена!', 
+                  deck.isEmpty ? 'В избранном пока пусто' : 'Колода пройдена!',
                   style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: textColor)
                 ),
                 const SizedBox(height: 32),
-                
+
                 if (totalUnique > 0) ...[
                   Container(
                     padding: const EdgeInsets.all(24),
@@ -395,7 +417,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                         Text(
                           'Успешность: $percent%',
                           style: TextStyle(
-                            fontSize: 20, 
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: percent >= 70 ? AppTheme.success : (percent >= 40 ? Colors.orange : AppTheme.error),
                           ),
@@ -417,7 +439,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _loadDeck(); 
+                          _loadDeck();
                           currentIndex = 0;
                           resetCard();
                         });
@@ -530,7 +552,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                                       await pm.toggleFavorite(currentAccount.num);
                                       setState(() {});
                                       if (widget.isFavoritesMode && !pm.isFavorite(currentAccount.num)) {
-                                         _loadDeck(); 
+                                         _loadDeck();
                                          if (deck.isEmpty) currentIndex = 0;
                                       }
                                     },
@@ -538,8 +560,8 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), shape: BoxShape.circle),
                                       child: Icon(
-                                        isFav ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, 
-                                        color: isFav ? Colors.amber : Colors.white, 
+                                        isFav ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                                        color: isFav ? Colors.amber : Colors.white,
                                         size: 24
                                       ),
                                     ),
@@ -565,13 +587,13 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
                                 ],
                               ),
                               const SizedBox(height: 40),
-                              
+
                               Text(
                                 isRevealed ? currentAccount.name : currentAccount.num,
                                 style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w800, color: Colors.white, height: 1.1, letterSpacing: -1),
                               ),
                               const SizedBox(height: 16),
-                              
+
                               Text(
                                 isRevealed ? 'Тип счета: ${currentAccount.type}' : 'Нажми, чтобы увидеть название',
                                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white.withOpacity(0.8)),
@@ -630,7 +652,7 @@ class _FlashcardDeckScreenState extends State<FlashcardDeckScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            
+
             if (isRevealed)
               Row(
                 children: [

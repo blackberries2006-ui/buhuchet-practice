@@ -6,10 +6,10 @@ class AppTheme {
   static const Color primaryLight = Color(0xFF9F8BFF);
   static const Color darkCanvas = Color(0xFF09090B); // Глубокий черный
   static const Color darkSurface = Color(0xFF1C1C1E); // Темно-серый для кнопок
-  
+
   static const Color textLight = Color(0xFFFFFFFF);
   static const Color textGrey = Color(0xFF8E8E93);
-  
+
   static const Color success = Color(0xFF32D74B);
   static const Color error = Color(0xFFFF453A);
   static const Color warning = Color(0xFFFF9F0A);
@@ -24,11 +24,13 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: lightCanvas,
+      canvasColor: Colors.transparent, // Прозрачный холст — анимированные
+      // фоны экранов (OptionalBackground) будут видны под контентом.
       colorScheme: ColorScheme.fromSeed(seedColor: primary, primary: primary, surface: lightSurface),
       appBarTheme: const AppBarTheme(
-        backgroundColor: lightCanvas, 
-        foregroundColor: ink, 
-        elevation: 0, 
+        backgroundColor: Colors.transparent,
+        foregroundColor: ink,
+        elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w800),
       ),
@@ -54,13 +56,15 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: darkCanvas,
+      canvasColor: Colors.transparent, // Прозрачный холст — анимированные
+      // фоны экранов (OptionalBackground) будут видны под контентом.
       colorScheme: ColorScheme.fromSeed(
         seedColor: primary, primary: primary, surface: darkSurface, brightness: Brightness.dark,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: darkCanvas, 
-        foregroundColor: textLight, 
-        elevation: 0, 
+        backgroundColor: Colors.transparent,
+        foregroundColor: textLight,
+        elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(color: textLight, fontSize: 20, fontWeight: FontWeight.w800),
       ),

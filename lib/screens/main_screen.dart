@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../widgets/swipe_pages.dart';
 import 'levels_screen.dart';
 import 'flashcards_screen.dart';
 import 'reference_screen.dart';
@@ -18,23 +19,39 @@ class _MainScreenState extends State<MainScreen> {
   // Начинаем со Словаря (индекс 0)
   int _currentIndex = 0;
 
+  late final List<Widget> _screens;
+
   @override
-  Widget build(BuildContext context) {
-    bool isDark = Theme.of(context).brightness == Brightness.dark;
-    
+  void initState() {
+    super.initState();
     // ВАЖНО: Порядок экранов должен совпадать с порядком иконок внизу!
-    final List<Widget> _screens = [
+    _screens = [
       const ReferenceScreen(),   // 0. Словарь
       const FlashcardsScreen(),  // 1. Уроки (теперь тут карточки)
       const LevelsScreen(),      // 2. Тренировка (теперь тут тесты)
       ProfileScreen(themeNotifier: widget.themeNotifier), // 3. Профиль
     ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: isDark ? AppTheme.darkCanvas : AppTheme.lightCanvas,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+      // SwipePages: плавные параллакс-переходы между экранами.
+      // Табы и свайпы синхронизированы через _currentIndex.
+      body: SafeArea(
+        bottom: false,
+        child: SwipePages(
+          currentPage: _currentIndex,
+          onPageChanged: (index) {
+            if (index != _currentIndex) {
+              setState(() => _currentIndex = index);
+            }
+          },
+          pages: _screens,
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
@@ -68,7 +85,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _buildNavItem(int index, IconData icon, String label, bool isDark) {
     bool isSelected = _currentIndex == index;
-    
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -79,8 +96,8 @@ class _MainScreenState extends State<MainScreen> {
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? AppTheme.primary.withOpacity(0.15) 
+          color: isSelected
+              ? AppTheme.primary.withOpacity(0.15)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(100),
         ),

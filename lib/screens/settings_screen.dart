@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
 import '../services/progress_manager.dart';
+import '../services/settings_manager.dart';
 
 class SettingsScreen extends StatefulWidget {
   final ValueNotifier<ThemeMode> themeNotifier;
@@ -15,6 +16,13 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final ProgressManager pm = ProgressManager();
   final TextEditingController secretController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Восстанавливаем сохранённую настройку анимированных фонов.
+    SettingsManager.load();
+  }
 
   @override
   void dispose() {
@@ -73,6 +81,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setBool('isDarkMode', value);
               },
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // --- Анимированные фоны ---
+          ValueListenableBuilder<bool>(
+            valueListenable: SettingsManager.notifier,
+            builder: (context, bgEnabled, _) => Card(
+              color: isDark ? AppTheme.darkSurface : Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    title: const Text('Анимированный фон', style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: const Text(
+                      'Живые эффекты на экранах: сияние, частицы, волны',
+                      style: TextStyle(fontSize: 13, color: AppTheme.textGrey),
+                    ),
+                    secondary: const Icon(Icons.auto_awesome),
+                    value: bgEnabled,
+                    activeColor: AppTheme.primary,
+                    onChanged: (bool value) =>
+                        SettingsManager.setAnimatedBackgrounds(value),
+                  ),
+                  if (!bgEnabled)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Фон выключен — приложение работает быстрее и экономит батарею.',
+                          style: TextStyle(fontSize: 12, color: AppTheme.textGrey),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
 
