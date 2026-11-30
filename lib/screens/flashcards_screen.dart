@@ -54,7 +54,8 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
           if (favCount > 0)
             GestureDetector(
               // Долгое нажатие — всплывающее описание избранного и режима «Освоено»
-              onLongPress: () => _showSectionLegend(context),
+              onLongPress: () => _showSectionLegend(context, anchorKey: _anchorFor(const ValueKey('fav-section'))),
+              behavior: HitTestBehavior.translucent,
               onTap: () async {
                 await Navigator.push(
                   context,
@@ -68,6 +69,7 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                 setState(() {});
               },
               child: Container(
+                key: _anchorFor(const ValueKey('fav-section')),
                 margin: const EdgeInsets.only(bottom: 20),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -128,9 +130,11 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
 
             return GestureDetector(
               // Долгое нажатие на раздел — всплывающее описание обозначений
-              onLongPress: () => _showSectionLegend(context),
+              onLongPress: () => _showSectionLegend(context, anchorKey: _anchorFor(ValueKey('section-$index'))),
+              behavior: HitTestBehavior.translucent,
               child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
+                key: _anchorFor(ValueKey('section-$index')),
                 decoration: BoxDecoration(
                   color: isDark ? AppTheme.darkSurface : Colors.white,
                   borderRadius: BorderRadius.circular(24),
@@ -150,6 +154,8 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(24),
+                    // Долгое нажатие на саму плитку раздела — описание обозначений
+                    onLongPress: () => _showSectionLegend(context, anchorKey: _anchorFor(ValueKey('section-$index'))),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -184,9 +190,10 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                                 ),
                               ),
                               IconButton(
+                                key: ValueKey('help-$index'),
                                 icon: const Icon(Icons.help_outline_rounded, color: AppTheme.textGrey, size: 22),
                                 tooltip: 'Как читать эту статистику',
-                                onPressed: () => _showSectionLegend(context),
+                                onPressed: () => _showSectionLegend(context, anchorKey: _anchorFor(ValueKey('section-$index'))),
                               ),
                               const Icon(Icons.chevron_right_rounded, color: AppTheme.textGrey),
                             ],
@@ -255,72 +262,154 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
     );
   }
 
+  /// Ключи-якоря плиток разделов, чтобы показать описание рядом с нажатой плиткой.
+  final Map<String, GlobalKey> _anchorKeys = {};
+
+  GlobalKey _anchorFor(Key key) => _anchorKeys.putIfAbsent(key.toString(), () => GlobalKey(debugLabel: 'legend-anchor'));
+
   /// Всплывающее окно с описанием обозначений карточек:
   /// закладка слева (избранное), звёздочка справа (счётчик правильных ответов)
   /// и как работает режим «Освоено».
-  void _showSectionLegend(BuildContext context) {
+  /// Если передан [anchorKey] — всплывает рядом с разделом (как popover),
+  /// иначе — снизу экрана.
+  void _showSectionLegend(BuildContext context, {Key? anchorKey}) {
     bool isDark = Theme.of(context).brightness == Brightness.dark;
     Color textColor = isDark ? Colors.white : AppTheme.ink;
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: AppTheme.textGrey.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+    final legendContent = Padding(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: AppTheme.textGrey.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
-            Text(
-              'Как устроены карточки',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
-            ),
-            const SizedBox(height: 20),
-            _legendItem(
-              icon: Icons.bookmark_rounded,
-              iconColor: Colors.amber,
-              title: 'Закладка слева — Избранное',
-              text: 'Нажмите на закладку на карточке, чтобы добавить счёт в избранное. '
-                  'Все избранные карточки собираются в раздел «Повторить избранное» — '
-                  'так вы можете тренировать только то, что хотите запомнить лучше всего.',
-            ),
-            const SizedBox(height: 16),
-            _legendItem(
-              icon: Icons.star_rounded,
-              iconColor: Colors.amber,
-              title: 'Звёздочка справа — Счётчик правильных ответов',
-              text: 'Числа вида «2/4» показывают, сколько раз вы правильно ответили на эту карточку. '
-                  'Каждый верный ответ («Знал») увеличивает счётчик на 1, а ошибка («Не знал») сбрасывает его до нуля.',
-            ),
-            const SizedBox(height: 16),
-            _legendItem(
-              icon: Icons.verified_rounded,
-              iconColor: AppTheme.success,
-              title: 'Как работает режим «Освоено»',
-              text: 'Карточка считается освоенной, когда её счётчик достигает 4/4. '
-                  'При этом интервалы повторения растут: после 1-го верного ответа карточка вернётся через 1 день, '
-                  'после 2-го — через 3 дня, после 3-го — через 7 дней, после 4-го — через 14 дней. '
-                  'Если ответить неправильно — счёт обнулится и карточка вернётся в колоду быстрее. '
-                  'Раздел полностью «Освоен», когда все его карточки имеют 4/4.',
-            ),
-          ],
-        ),
+          ),
+          Text(
+            'Как устроены карточки',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+          ),
+          const SizedBox(height: 20),
+          _legendItem(
+            icon: Icons.bookmark_rounded,
+            iconColor: Colors.amber,
+            title: 'Закладка слева — Избранное',
+            text: 'Нажмите на закладку на карточке, чтобы добавить счёт в избранное. '
+                'Все избранные карточки собираются в раздел «Повторить избранное» — '
+                'так вы можете тренировать только то, что хотите запомнить лучше всего.',
+          ),
+          const SizedBox(height: 16),
+          _legendItem(
+            icon: Icons.star_rounded,
+            iconColor: Colors.amber,
+            title: 'Звёздочка справа — Счётчик правильных ответов',
+            text: 'Числа вида «2/4» показывают, сколько раз вы правильно ответили на эту карточку. '
+                'Каждый верный ответ («Знал») увеличивает счётчик на 1, а ошибка («Не знал») сбрасывает его до нуля.',
+          ),
+          const SizedBox(height: 16),
+          _legendItem(
+            icon: Icons.verified_rounded,
+            iconColor: AppTheme.success,
+            title: 'Как работает режим «Освоено»',
+            text: 'Карточка считается освоенной, когда её счётчик достигает 4/4. '
+                'При этом интервалы повторения растут: после 1-го верного ответа карточка вернётся через 1 день, '
+                'после 2-го — через 3 дня, после 3-го — через 7 дней, после 4-го — через 14 дней. '
+                'Если ответить неправильно — счёт обнулится и карточка вернётся в колоду быстрее. '
+                'Раздел полностью «Освоен», когда все его карточки имеют 4/4.',
+          ),
+        ],
       ),
     );
+
+    // Пытаемся найти позицию раздела на экране, чтобы показать описание рядом с ним
+    RenderObject? renderObject;
+    if (anchorKey != null) {
+      final anchorContext = _anchorKeys[anchorKey.toString()]?.currentContext;
+      if (anchorContext != null) renderObject = anchorContext.findRenderObject();
+    }
+    if (renderObject != null && renderObject.attached && renderObject is RenderBox) {
+      final box = renderObject as RenderBox;
+      final offset = box.localToGlobal(Offset.zero);
+      final size = box.size;
+      final screenHeight = MediaQuery.of(context).size.height;
+
+      final showAbove = offset.dy > screenHeight / 2;
+      // Ограничиваем максимальную высоту всплывающей карточки,
+      // чтобы она всегда помещалась на экране рядом с разделом
+      const maxLegendHeight = 420.0;
+      final availableBelow = screenHeight - (offset.dy + size.height) - 16;
+      final availableAbove = offset.dy - 16;
+      final maxHeight = (showAbove ? availableAbove : availableBelow)
+          .clamp(180.0, maxLegendHeight);
+
+      showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'legend',
+        barrierColor: Colors.black.withOpacity(0.4),
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (dialogContext, _, __) {
+          return Stack(
+            children: [
+              Positioned(
+                left: 24,
+                right: 24,
+                top: showAbove
+                    ? null
+                    : offset.dy + size.height + 8,
+                bottom: showAbove
+                    ? screenHeight - offset.dy + 8
+                    : null,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxHeight),
+                  child: Material(
+                    color: isDark ? AppTheme.darkSurface : Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    elevation: 12,
+                    shadowColor: Colors.black.withOpacity(0.3),
+                    clipBehavior: Clip.antiAlias,
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.zero,
+                      child: legendContent,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+        transitionBuilder: (_, anim, __, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+            child: ScaleTransition(
+              scale: Tween(begin: 0.92, end: 1.0).animate(
+                CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+              ),
+              alignment: showAbove ? Alignment.bottomCenter : Alignment.topCenter,
+              child: child,
+            ),
+          );
+        },
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        builder: (_) => SingleChildScrollView(child: legendContent),
+      );
+    }
   }
 
   Widget _legendItem({
