@@ -102,24 +102,27 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
                   ),
                   const SizedBox(height: 32),
                   SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        setState(() {
-                          level = lvl;
-                          isPlaying = true;
-                        });
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: sectionColor, // ← ЦВЕТ РАЗДЕЛА (было фиолетовый)
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                      ),
-                      child: const Text('Начать', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ),
-                  ),
+  width: double.infinity,
+  height: 60,
+  child: ElevatedButton(
+    onPressed: () {
+      Navigator.pop(ctx);
+      setState(() {
+        level = lvl;
+        isPlaying = true;
+      });
+    },
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: sectionColor,
+      padding: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+    ),
+    child: const Center(
+      child: Text('Начать', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+    ),
+  ),
+),
                 ],
               ),
             ),

@@ -49,19 +49,25 @@ class _MainScreenState extends State<MainScreen> {
       backgroundColor: isDark ? AppTheme.darkCanvas : AppTheme.lightCanvas,
       // SwipePages: плавные параллакс-переходы между экранами.
       // Табы и свайпы синхронизированы через _currentIndex.
-      body: SafeArea(
-        bottom: false,
-        child: SwipePages(
-          currentPage: _currentIndex,
-          onPageChanged: (index) {
-            if (index != _currentIndex) {
-              setState(() => _currentIndex = index);
-            }
-          },
-          pages: _screens,
-        ),
+      //
+      // ВАЖНО: SafeArea сверху УБРАН — каждый экран (ReferenceScreen,
+      // LevelsScreen и т.д.) сам использует AppBar, который автоматически
+      // учитывает статус-бар. Двойная обёртка в PWA-режиме на iOS даёт
+      // конфликт, из-за которого заголовки заезжают под часы.
+      body: SwipePages(
+        currentPage: _currentIndex,
+        onPageChanged: (index) {
+          if (index != _currentIndex) {
+            setState(() => _currentIndex = index);
+          }
+        },
+        pages: _screens,
       ),
       bottomNavigationBar: SafeArea(
+        // top: false — не добавляем отступ сверху (он не нужен для нижнего бара)
+        // bottom: true — учитываем home indicator на iPhone
+        top: false,
+        bottom: true,
         child: Container(
           margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
