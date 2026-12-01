@@ -4,8 +4,6 @@ import '../theme/app_theme.dart';
 import 'settings_screen.dart';
 import '../services/progress_manager.dart';
 import '../data/sections_data.dart';
-import '../data/accounts_data.dart';
-import 'flashcards_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final ValueNotifier<ThemeMode> themeNotifier;
@@ -116,20 +114,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool isDark = Theme.of(context).brightness == Brightness.dark;
     Color bgColor = isDark ? AppTheme.darkCanvas : AppTheme.lightCanvas;
     Color textColor = isDark ? Colors.white : AppTheme.ink;
-    Color cardColor = isDark ? const Color(0xFF1C1C1E) : Colors.white; 
-    
+    Color cardColor = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+
     Color avatarColor = _isFemale ? Colors.pinkAccent : AppTheme.primary;
 
     final progressManager = ProgressManager();
-    
-    final allNums = globalAccounts.map((a) => a.num).toList();
-    final cardStats = progressManager.getTodayStats(allNums);
-    bool isDoneToday = progressManager.isTodayLessonDone();
-
-    int currentIdx = progressManager.getCurrentSectionIndex();
-    String currentSectionTitle = currentIdx < sectionsInfo.length 
-        ? sectionsInfo[currentIdx].title 
-        : "Все разделы пройдены";
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -140,7 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(Icons.settings_outlined, color: textColor), 
+            icon: Icon(Icons.settings_outlined, color: textColor),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingsScreen(themeNotifier: widget.themeNotifier)))
           ),
         ]
@@ -150,7 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           children: [
             const SizedBox(height: 10),
-            
+
             GestureDetector(
               onTap: _showEditProfileDialog,
               child: Container(
@@ -161,14 +150,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  _isFemale ? Icons.face_3_rounded : Icons.person_rounded, 
-                  size: 55, 
+                  _isFemale ? Icons.face_3_rounded : Icons.person_rounded,
+                  size: 55,
                   color: avatarColor
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            
+
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -199,117 +188,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 8),
             const Text('Будущий бухгалтер', style: TextStyle(fontSize: 16, color: AppTheme.textGrey, fontWeight: FontWeight.w500)),
-            
-            const SizedBox(height: 32),
-            
-            // БЛОК ДОМАШНЕГО ЗАДАНИЯ
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(32),
-                border: isDark ? Border.all(color: Colors.white.withOpacity(0.05)) : Border.all(color: Colors.black.withOpacity(0.05)),
-                boxShadow: [
-                  if (!isDark)
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    )
-                ]
-              ),
-              child: Column(
-                children: [
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Transform.translate(
-                        offset: const Offset(0, -12),
-                        child: Transform.rotate(
-                          angle: -0.06,
-                          child: Container(
-                            width: 130,
-                            height: 90,
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF2C2C2E) : Colors.grey.shade200,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Transform.translate(
-                        offset: const Offset(0, -6),
-                        child: Transform.rotate(
-                          angle: 0.06,
-                          child: Container(
-                            width: 130,
-                            height: 90,
-                            decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF3A3A3C) : Colors.grey.shade300,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 130,
-                        height: 90,
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF48484A) : Colors.grey.shade400,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4))]
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(isDoneToday ? '✓' : '${cardStats['totalToday']}', style: TextStyle(fontSize: 36, fontWeight: FontWeight.w900, color: textColor)),
-                            Text(isDoneToday ? 'Выполнено' : 'Карточки на сегодня', style: TextStyle(fontSize: 10, color: AppTheme.textGrey)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  
-                  Text(
-                    isDoneToday ? 'Приходите завтра!' : 'Текущий раздел: $currentSectionTitle',
-                    style: TextStyle(fontSize: 14, color: textColor.withOpacity(0.7), fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center,
-                  ),
-                  
-                  const SizedBox(height: 24),
-                  
-                  SizedBox(
-                    width: double.infinity,
-                    height: 60,
-                    child: ElevatedButton.icon(
-                      onPressed: isDoneToday ? null : () {
-                        Navigator.push(
-                          context, 
-                          MaterialPageRoute(
-                            builder: (_) => const FlashcardsScreen(isSmartMode: true)
-                          )
-                        ).then((_) {
-                          setState(() {});
-                        });
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isDoneToday ? Colors.grey.shade600 : const Color(0xFF7B61FF),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                      ),
-                      icon: Icon(
-                        isDoneToday ? Icons.check_circle : Icons.style_rounded, 
-                        color: Colors.white
-                      ),
-                      label: Text(
-                        isDoneToday ? 'На сегодня всё' : 'Учить', 
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
 
             const SizedBox(height: 32),
 
@@ -325,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ...sectionsInfo.asMap().entries.map((entry) {
               int index = entry.key;
               SectionInfo section = entry.value;
-              
+
               bool mainDone = progressManager.isCompleted('sec_${index}_main');
               bool subDone = progressManager.isCompleted('sec_${index}_sub');
               bool entriesDone = progressManager.isEntryLevelCompleted(section.title, 1);

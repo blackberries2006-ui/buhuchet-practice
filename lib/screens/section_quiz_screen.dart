@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // <-- ДОБАВЛЕНО ДЛЯ ВИБРАЦИИ
+import 'package:flutter/services.dart';
 import 'dart:math';
 import '../theme/app_theme.dart';
 import '../services/progress_manager.dart';
 import '../models/account.dart';
 import '../data/accounts_data.dart';
+import '../widgets/confetti_burst.dart';
+import '../data/sections_data.dart';
 
 class SectionQuizScreen extends StatefulWidget {
   final String sectionName;
@@ -23,10 +25,10 @@ class SectionQuizScreen extends StatefulWidget {
 class _SectionQuizScreenState extends State<SectionQuizScreen> {
   final pm = ProgressManager();
   late List<Account> accounts;
-  
+
   bool isPlaying = false;
-  int level = 1; 
-  
+  int level = 1;
+
   @override
   void initState() {
     super.initState();
@@ -37,10 +39,8 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
   }
 
   void _startLevel(int lvl) {
-    // 1. ВИБРАЦИЯ
     HapticFeedback.lightImpact();
-    
-    // 2. ПОКАЗЫВАЕМ ОПИСАНИЕ
+
     String title = '';
     String desc = '';
     IconData icon;
@@ -77,10 +77,10 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
           alignment: Alignment.topCenter,
           children: [
             Container(
-              margin: const EdgeInsets.only(top: 40), // Отступ для иконки сверху
+              margin: const EdgeInsets.only(top: 40),
               padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 24),
               decoration: BoxDecoration(
-                color: const Color(0xFF7B61FF), // Фиолетовый фон как на скрине
+                color: const Color(0xFF7B61FF),
                 borderRadius: BorderRadius.circular(32),
               ),
               child: Column(
@@ -98,9 +98,9 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
                     style: const TextStyle(fontSize: 16, color: Colors.white70, height: 1.4),
                   ),
                   const SizedBox(height: 32),
-                                    SizedBox(
+                  SizedBox(
                     width: double.infinity,
-                    height: 60,
+                    height: 56,
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -112,21 +112,14 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xFF7B61FF),
-                        padding: EdgeInsets.zero,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                       ),
-                      child: const Center(
-                        child: Text(
-                          'Начать', 
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      ),
+                      child: const Text('Начать', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
               ),
             ),
-            // Иконка сверху (как в примере)
             Positioned(
               top: 0,
               child: Container(
@@ -135,7 +128,7 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF7B61FF),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 4), // Темная обводка
+                  border: Border.all(color: Colors.black, width: 4),
                   boxShadow: [BoxShadow(color: color.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)],
                 ),
                 child: Icon(icon, size: 40, color: Colors.white),
@@ -171,9 +164,10 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
           },
         ),
       ),
-      body: isPlaying 
+      body: isPlaying
           ? LevelPlayWidget(
               sectionName: widget.sectionName,
+              sectionIndex: widget.sectionIndex,
               level: level,
               accounts: accounts,
               onFinish: () {
@@ -241,9 +235,9 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
   }
 }
 
-// --- ВИДЖЕТ ДЛЯ ПРОХОЖДЕНИЯ УРОВНЯ (БЕЗ ИЗМЕНЕНИЙ) ---
 class LevelPlayWidget extends StatefulWidget {
   final String sectionName;
+  final int sectionIndex;
   final int level;
   final List<Account> accounts;
   final VoidCallback onFinish;
@@ -251,6 +245,7 @@ class LevelPlayWidget extends StatefulWidget {
   const LevelPlayWidget({
     super.key,
     required this.sectionName,
+    required this.sectionIndex,
     required this.level,
     required this.accounts,
     required this.onFinish,
@@ -272,13 +267,16 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
   Set<String> matchedNums = {};
   List<Account> leftItems = [];
   List<Account> rightItems = [];
-  
+
   String? errorLeftNum;
   String? errorRightNum;
 
   List<String> currentOptions = [];
   String currentQuestion = '';
   String currentCorrectAnswer = '';
+
+  // Локальная копия аккаунтов для игры (не мутируем список родителя)
+  late List<Account> playAccounts;
 
   @override
   void initState() {
@@ -288,23 +286,28 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
       leftItems = List.from(shuffled);
       rightItems = List.from(shuffled)..shuffle(Random());
     } else {
-      widget.accounts.clear();
-      widget.accounts.addAll(shuffled);
+      playAccounts = shuffled;
       _prepareQuestion();
     }
   }
 
+  @override
+  void dispose() {
+    inputController.dispose();
+    super.dispose();
+  }
+
   void _prepareQuestion() {
-    final currentAcc = widget.accounts[currentIndex];
-    
+    final currentAcc = playAccounts[currentIndex];
+
     if (widget.level == 2) {
       currentQuestion = 'Как называется счет ${currentAcc.num}?';
       currentCorrectAnswer = currentAcc.name;
-      currentOptions = [currentAcc.name, ...widget.accounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.name)]..shuffle();
+      currentOptions = [currentAcc.name, ...playAccounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.name)]..shuffle();
     } else if (widget.level == 3) {
       currentQuestion = 'Какой номер у счета «${currentAcc.name}»?';
       currentCorrectAnswer = currentAcc.num;
-      currentOptions = [currentAcc.num, ...widget.accounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.num)]..shuffle();
+      currentOptions = [currentAcc.num, ...playAccounts.where((a) => a.num != currentAcc.num).take(3).map((a) => a.num)]..shuffle();
     } else if (widget.level == 4) {
       currentQuestion = 'Введите номер счета «${currentAcc.name}»';
       currentCorrectAnswer = currentAcc.num;
@@ -316,7 +319,18 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
     bool passed = wrongCount <= 1;
     if (passed) {
       pm.completeEntryLevel(widget.sectionName, widget.level);
+      // Конфетти в цветах раздела после успешного прохождения этапа
+      ConfettiBurst.show(
+        context,
+        sectionColor: sectionsInfo[widget.sectionIndex].color,
+      );
+      // Если пройден 4-й уровень, отмечаем ВЕСЬ РАЗДЕЛ как пройденный
+      if (widget.level == 4) {
+        pm.completeStep('sec_${widget.sectionIndex}_main');
+      }
     }
+    // При провале уровень просто не отмечается выполненным —
+    // метода failEntryLevel в ProgressManager нет.
 
     showDialog(
       context: context,
@@ -331,7 +345,12 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
             onPressed: () {
               Navigator.pop(ctx);
               if (passed) {
-                widget.onFinish();
+                // Если это 4-й уровень, возвращаемся на экран выбора разделов
+                if (widget.level == 4) {
+                  Navigator.pop(context);
+                } else {
+                  widget.onFinish();
+                }
               } else {
                 setState(() {
                   currentIndex = 0;
@@ -341,7 +360,10 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
                   isAnswered = false;
                   inputController.clear();
                   selectedLeft = null;
-                  _prepareQuestion();
+                  if (widget.level != 1) {
+                    playAccounts = List.from(playAccounts)..shuffle(Random());
+                    _prepareQuestion();
+                  }
                 });
               }
             },
@@ -401,7 +423,7 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
 
     Future.delayed(const Duration(milliseconds: 1200), () {
       if (!mounted) return;
-      if (currentIndex < widget.accounts.length - 1) {
+      if (currentIndex < playAccounts.length - 1) {
         setState(() {
           currentIndex++;
           isAnswered = false;
@@ -424,8 +446,8 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
 
     return Padding(
       padding: const EdgeInsets.all(20),
-      child: widget.level == 1 
-          ? _buildLevel1(isDark, textColor, cardColor, borderColor) 
+      child: widget.level == 1
+          ? _buildLevel1(isDark, textColor, cardColor, borderColor)
           : _buildLevel2_4(isDark, textColor, cardColor, borderColor),
     );
   }
@@ -467,13 +489,13 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
                                   padding: const EdgeInsets.symmetric(horizontal: 8),
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: bgColor, 
-                                    borderRadius: BorderRadius.circular(16), 
+                                    color: bgColor,
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(color: border, width: 2)
                                   ),
                                   child: Text(
-                                    acc.name, 
-                                    textAlign: TextAlign.center, 
+                                    acc.name,
+                                    textAlign: TextAlign.center,
                                     style: TextStyle(color: txt, fontSize: 14, fontWeight: FontWeight.w600)
                                   ),
                                 ),
@@ -506,12 +528,12 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
                                   alignment: Alignment.center,
                                   padding: const EdgeInsets.symmetric(horizontal: 8),
                                   decoration: BoxDecoration(
-                                    color: bgColor, 
-                                    borderRadius: BorderRadius.circular(16), 
+                                    color: bgColor,
+                                    borderRadius: BorderRadius.circular(16),
                                     border: Border.all(color: border, width: 2)
                                   ),
                                   child: Text(
-                                    acc.num, 
+                                    acc.num,
                                     style: TextStyle(color: txt, fontSize: 20, fontWeight: FontWeight.bold)
                                   ),
                                 ),
@@ -539,14 +561,14 @@ class _LevelPlayWidgetState extends State<LevelPlayWidget> {
           const SizedBox(height: 20),
           Text(currentQuestion, textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textColor)),
           const SizedBox(height: 40),
-          
+
           if (widget.level == 2 || widget.level == 3) ...[
             ...currentOptions.map((opt) {
               bool isSelected = selectedAnswer == opt;
               Color bgColor = cardColor;
               Color border = defaultBorder;
               Color txt = textColor;
-              
+
               if (isAnswered) {
                 if (opt == currentCorrectAnswer) { bgColor = AppTheme.success.withOpacity(0.1); border = AppTheme.success; txt = AppTheme.success; }
                 else if (isSelected) { bgColor = AppTheme.error.withOpacity(0.1); border = AppTheme.error; txt = AppTheme.error; }
