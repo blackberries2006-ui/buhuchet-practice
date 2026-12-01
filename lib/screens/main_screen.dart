@@ -54,14 +54,18 @@ class _MainScreenState extends State<MainScreen> {
       // LevelsScreen и т.д.) сам использует AppBar, который автоматически
       // учитывает статус-бар. Двойная обёртка в PWA-режиме на iOS даёт
       // конфликт, из-за которого заголовки заезжают под часы.
-      body: SwipePages(
-        currentPage: _currentIndex,
-        onPageChanged: (index) {
-          if (index != _currentIndex) {
-            setState(() => _currentIndex = index);
-          }
-        },
-        pages: _screens,
+            body: SafeArea(
+        top: true,
+        bottom: false,
+        child: SwipePages(
+          currentPage: _currentIndex,
+          onPageChanged: (index) {
+            if (index != _currentIndex) {
+              setState(() => _currentIndex = index);
+            }
+          },
+          pages: _screens,
+        ),
       ),
       bottomNavigationBar: SafeArea(
         // top: false — не добавляем отступ сверху (он не нужен для нижнего бара)

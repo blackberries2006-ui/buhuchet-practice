@@ -21,6 +21,13 @@
   <meta name="description" content="План счетов Республики Беларусь — приложение для изучения">
 
   <!--
+    Рендерер Flutter Web:
+    - "html" (по умолчанию) — медленный на мобильных, анимации дёргаются
+    - "canvaskit" — использует WebGL, плавные анимации на всех устройствах
+  -->
+  <meta name="flutter:renderer" content="canvaskit">
+
+  <!--
     Uncomment the tag below to lay the app out underneath the parts of the
     screen that the device obstructs, such as a display cutout, the rounded
     corners of the screen, or a home indicator.
@@ -43,11 +50,10 @@
   <!--
     Стиль статус-бара:
     - "black" (было) — полупрозрачная чёрная шторка, контент просвечивает → размытие
-    - "default" (стало) — непрозрачная белая шторка, часы чёрные, без просвечивания
+    - "default" — непрозрачная белая шторка, часы чёрные, без просвечивания
     - "black-translucent" — полностью прозрачная, контент идёт под неё (full-bleed)
   -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <!--
     Цвет адресной строки/шторки на Android и iOS 15+.
     Значение = точный цвет фона приложения (AppTheme.lightCanvas = #F2F2F7),
