@@ -14,14 +14,14 @@ class ConfettiBurst extends StatefulWidget {
   const ConfettiBurst({
     super.key,
     required this.baseColor,
-    this.duration = const Duration(milliseconds: 2600),
+    this.duration = const Duration(milliseconds: 4500), // ← было 2600ms, стало 4500ms
   });
 
   /// Показывает конфетти поверх текущего экрана на [duration].
   static void show(
     BuildContext context, {
     required Color sectionColor,
-    Duration duration = const Duration(milliseconds: 2600),
+    Duration duration = const Duration(milliseconds: 4500), // ← было 2600ms
   }) {
     if (!context.mounted) return;
     final overlay = Overlay.of(context);
@@ -65,7 +65,7 @@ class _ConfettiBurstState extends State<ConfettiBurst>
       const Color(0xFFFFD54F), // «золотой» праздничный акцент
     ];
 
-    _particles = List.generate(90, (_) => _Particle.random(_rng, _palette));
+    _particles = List.generate(120, (_) => _Particle.random(_rng, _palette)); // ← было 90, стало 120
 
     _controller = AnimationController(vsync: this, duration: widget.duration)
       ..forward();
@@ -120,12 +120,12 @@ class _Particle {
   factory _Particle.random(Random rng, List<Color> palette) {
     return _Particle._(
       x: rng.nextDouble(),
-      fallDistance: 0.9 + rng.nextDouble() * 0.4,
-      delay: rng.nextDouble() * 0.25,
-      speedFactor: 0.7 + rng.nextDouble() * 0.6,
-      driftX: (rng.nextDouble() - 0.5) * 0.3,
-      size: 6 + rng.nextDouble() * 8,
-      rotation: (rng.nextDouble() - 0.5) * 12,
+      fallDistance: 1.2 + rng.nextDouble() * 0.5, // ← было 0.9, стало 1.2 (медленнее падают)
+      delay: rng.nextDouble() * 0.3, // ← было 0.25, стало 0.3 (больше разброс)
+      speedFactor: 0.5 + rng.nextDouble() * 0.4, // ← было 0.7-1.3, стало 0.5-0.9 (медленнее)
+      driftX: (rng.nextDouble() - 0.5) * 0.4, // ← было 0.3, стало 0.4 (больше дрейф)
+      size: 8 + rng.nextDouble() * 10, // ← было 6-14, стало 8-18 (крупнее)
+      rotation: (rng.nextDouble() - 0.5) * 10,
       isCircle: rng.nextBool(),
       color: palette[rng.nextInt(palette.length)],
     );
@@ -154,7 +154,7 @@ class _ConfettiPainter extends CustomPainter {
       // Плавное затухание в конце анимации.
       final alpha = (1.0 - t * t).clamp(0.0, 1.0);
       final paint = Paint()
-        ..color = p.color.withValues(alpha: alpha);
+        ..color = p.color.withOpacity(alpha); // ← было withValues, стало withOpacity (совместимость)
 
       canvas.save();
       canvas.translate(dx, dy - p.size);
