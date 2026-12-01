@@ -123,10 +123,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        title: Text('Профиль', style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
+  title: Text('Профиль', style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
+  backgroundColor: bgColor, // ← цвет фона приложения (вместо transparent)
+  elevation: 0,
+  centerTitle: true,
         actions: [
           IconButton(
             icon: Icon(Icons.settings_outlined, color: textColor),
