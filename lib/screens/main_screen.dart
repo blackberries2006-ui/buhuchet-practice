@@ -21,14 +21,22 @@ class _MainScreenState extends State<MainScreen> {
 
   late final List<Widget> _screens;
 
+  // Цвета табов = цвета слайдов из онбординга
+  static const List<Color> _tabColors = [
+    Color(0xFF10B981), // 0. Словарь   — зелёный
+    Color(0xFF3B82F6), // 1. Уроки     — синий
+    Color(0xFFF59E0B), // 2. Тренировка — оранжевый
+    Color(0xFF7B61FF), // 3. Профиль   — фиолетовый
+  ];
+
   @override
   void initState() {
     super.initState();
     // ВАЖНО: Порядок экранов должен совпадать с порядком иконок внизу!
     _screens = [
       const ReferenceScreen(),   // 0. Словарь
-      const FlashcardsScreen(),  // 1. Уроки (теперь тут карточки)
-      const LevelsScreen(),      // 2. Тренировка (теперь тут тесты)
+      const FlashcardsScreen(),  // 1. Уроки (карточки)
+      const LevelsScreen(),      // 2. Тренировка (тесты)
       ProfileScreen(themeNotifier: widget.themeNotifier), // 3. Профиль
     ];
   }
@@ -73,8 +81,8 @@ class _MainScreenState extends State<MainScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(0, Icons.menu_book_rounded, 'Словарь', isDark),
-              _buildNavItem(1, Icons.school_rounded, 'Уроки', isDark),
-              _buildNavItem(2, Icons.style_rounded, 'Тренировка', isDark),
+              _buildNavItem(1, Icons.style_rounded, 'Уроки', isDark),
+              _buildNavItem(2, Icons.fitness_center_rounded, 'Тренировка', isDark),
               _buildNavItem(3, Icons.person_rounded, 'Профиль', isDark),
             ],
           ),
@@ -85,6 +93,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _buildNavItem(int index, IconData icon, String label, bool isDark) {
     bool isSelected = _currentIndex == index;
+    final accent = _tabColors[index]; // ← цвет этого таба из онбординга
 
     return GestureDetector(
       onTap: () {
@@ -96,9 +105,7 @@ class _MainScreenState extends State<MainScreen> {
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppTheme.primary.withOpacity(0.15)
-              : Colors.transparent,
+          color: isSelected ? accent.withOpacity(0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(100),
         ),
         child: Column(
@@ -106,14 +113,14 @@ class _MainScreenState extends State<MainScreen> {
           children: [
             Icon(
               icon,
-              color: isSelected ? AppTheme.primary : AppTheme.textGrey,
+              color: isSelected ? accent : AppTheme.textGrey,
               size: 24,
             ),
             const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppTheme.primary : AppTheme.textGrey,
+                color: isSelected ? accent : AppTheme.textGrey,
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),

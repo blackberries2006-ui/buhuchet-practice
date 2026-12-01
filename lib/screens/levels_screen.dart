@@ -199,177 +199,195 @@ class _LevelsScreenState extends State<LevelsScreen> {
   }
 
   void _showSectionDialog(LevelStep step) {
-    HapticFeedback.lightImpact();
+  HapticFeedback.lightImpact();
 
-    final String sectionDesc = sectionsInfo[step.sectionIndex].description;
-    final int accountsCount = globalAccounts.where((a) => a.section == step.sectionName).length;
+  final String sectionDesc = sectionsInfo[step.sectionIndex].description;
+  final int accountsCount = globalAccounts.where((a) => a.section == step.sectionName).length;
 
-    List<String> levels;
-    if (step.isSubAccount) {
-      levels = ['Тест по субсчетам — проверка детальных счетов раздела'];
-    } else {
-      levels = [
-        'Уровень 1 · Сопоставление — соедини название счёта с его номером',
-        'Уровень 2 · Название по номеру — выбери правильное название счёта',
-        'Уровень 3 · Номер по названию — выбери правильный номер счёта',
-        'Уровень 4 · Ввод номера — напиши номер счёта вручную',
-      ];
-    }
+  List<String> levels;
+  if (step.isSubAccount) {
+    levels = ['Тест по субсчетам — проверка детальных счетов раздела'];
+  } else {
+    levels = [
+      'Уровень 1 · Сопоставление — соедини название счёта с его номером',
+      'Уровень 2 · Название по номеру — выбери правильное название счёта',
+      'Уровень 3 · Номер по названию — выбери правильный номер счёта',
+      'Уровень 4 · Ввод номера — напиши номер счёта вручную',
+    ];
+  }
 
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: 40),
-              padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF7B61FF),
-                borderRadius: BorderRadius.circular(32),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      step.isSubAccount ? 'Субсчета раздела' : 'Раздел',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 16, color: Colors.white70, fontWeight: FontWeight.bold),
+  showDialog(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 40),
+            padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 24),
+            decoration: BoxDecoration(
+              color: step.color,
+              borderRadius: BorderRadius.circular(32),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    step.isSubAccount ? 'Субсчета раздела' : 'Раздел',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16, color: Colors.white70, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    step.sectionName,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    step.isSubAccount
+                        ? 'Проверь свои знания по субсчетам этого раздела.'
+                        : sectionDesc,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 15, color: Colors.white70, height: 1.4),
+                  ),
+                  const SizedBox(height: 20),
+
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      step.isSubAccount ? 'Что тебя ждёт' : 'Что будешь изучать',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      step.sectionName,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      step.isSubAccount
-                          ? 'Проверь свои знания по субсчетам этого раздела.'
-                          : sectionDesc,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 15, color: Colors.white70, height: 1.4),
-                    ),
-                    const SizedBox(height: 20),
-
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        step.isSubAccount ? 'Что тебя ждёт' : 'Что будешь изучать',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                  ),
+                  const SizedBox(height: 10),
+                  ...levels.map(
+                    (l) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: Icon(Icons.play_arrow_rounded, size: 16, color: Colors.amber),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(l, style: const TextStyle(fontSize: 13.5, color: Colors.white, height: 1.35)),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    ...levels.map(
-                      (l) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(top: 2),
-                              child: Icon(Icons.play_arrow_rounded, size: 16, color: Colors.amber),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(l, style: const TextStyle(fontSize: 13.5, color: Colors.white, height: 1.35)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+                  ),
+                  const SizedBox(height: 24),
 
-                    SizedBox(
-                      width: double.infinity,
-                      height: 60,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          if (step.isSubAccount) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => LessonScreen(
-                                  stepId: step.id,
-                                  sectionName: step.sectionName,
-                                  isSubAccountTest: true,
-                                )
-                              )
-                            ).then((_) => setState(() {}));
-                          } else {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => SectionQuizScreen(
-                                  sectionName: step.sectionName,
-                                  sectionIndex: step.sectionIndex,
-                                )
-                              )
-                            ).then((_) => setState(() {}));
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF7B61FF),
-                          padding: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-                        ),
-                        child: const Center(
-                          child: Text('Приступить', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    // Кнопка перехода к карточкам КОНКРЕТНОГО раздела
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton.icon(
-                        onPressed: () {
-                          Navigator.pop(ctx);
+                  SizedBox(
+                    width: double.infinity,
+                    height: 60,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        if (step.isSubAccount) {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => FlashcardsScreen(sectionIndex: step.sectionIndex),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.style_rounded, color: Colors.white70, size: 20),
-                        label: const Text(
-                          'Повторить карточки раздела',
-                          style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold),
-                        ),
+                              builder: (_) => LessonScreen(
+                                stepId: step.id,
+                                sectionName: step.sectionName,
+                                isSubAccountTest: true,
+                              )
+                            )
+                          ).then((_) => setState(() {}));
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SectionQuizScreen(
+                                sectionName: step.sectionName,
+                                sectionIndex: step.sectionIndex,
+                              )
+                            )
+                          ).then((_) => setState(() {}));
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: step.color,
+                        padding: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                      ),
+                      child: const Center(
+                        child: Text('Приступить', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FlashcardsScreen(sectionIndex: step.sectionIndex),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.style_rounded, color: Colors.white70, size: 20),
+                      label: const Text(
+                        'Повторить карточки раздела',
+                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Positioned(
-              top: 0,
+          ),
+
+          // Иконка раздела по центру сверху
+          Positioned(
+            top: 0,
+            child: Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: step.color,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.black, width: 4),
+                boxShadow: [BoxShadow(color: step.color.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)],
+              ),
+              child: Icon(step.icon, size: 40, color: Colors.white),
+            ),
+          ),
+
+          // ← НОВОЕ: Крестик закрытия справа вверху
+          Positioned(
+            top: 8,
+            right: 8,
+            child: GestureDetector(
+              onTap: () => Navigator.pop(ctx),
               child: Container(
-                width: 80,
-                height: 80,
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7B61FF),
+                  color: Colors.white.withOpacity(0.25),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 4),
-                  boxShadow: [BoxShadow(color: step.color.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)],
                 ),
-                child: Icon(step.icon, size: 40, color: Colors.white),
+                child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -518,9 +536,6 @@ class _LevelsScreenState extends State<LevelsScreen> {
                       GestureDetector(
                         onTap: isUnlocked 
                           ? () {
-                              // Если это первый уровень или ты хочешь показать инфо об уроке перед стартом:
-                              // _showLessonInfoDialog(step); 
-                              // Иначе сразу открываем диалог тренировки:
                               _showSectionDialog(step);
                             }
                           : null,

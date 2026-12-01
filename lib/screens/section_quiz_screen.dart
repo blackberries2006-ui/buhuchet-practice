@@ -41,6 +41,9 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
   void _startLevel(int lvl) {
     HapticFeedback.lightImpact();
 
+    // Цвет раздела — используется для фона диалога и кнопки
+    final sectionColor = sectionsInfo[widget.sectionIndex].color;
+
     String title = '';
     String desc = '';
     IconData icon;
@@ -80,7 +83,7 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
               margin: const EdgeInsets.only(top: 40),
               padding: const EdgeInsets.only(top: 60, left: 24, right: 24, bottom: 24),
               decoration: BoxDecoration(
-                color: const Color(0xFF7B61FF),
+                color: sectionColor, // ← ЦВЕТ РАЗДЕЛА (было фиолетовый)
                 borderRadius: BorderRadius.circular(32),
               ),
               child: Column(
@@ -111,7 +114,7 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF7B61FF),
+                        foregroundColor: sectionColor, // ← ЦВЕТ РАЗДЕЛА (было фиолетовый)
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                       ),
                       child: const Text('Начать', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -126,7 +129,7 @@ class _SectionQuizScreenState extends State<SectionQuizScreen> {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7B61FF),
+                  color: sectionColor, // ← ЦВЕТ РАЗДЕЛА (было фиолетовый)
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.black, width: 4),
                   boxShadow: [BoxShadow(color: color.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)],

@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="План счетов Республики Беларусь — приложение для изучения">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -30,18 +30,37 @@
     screen, and it is up to the app to keep its own content out of the way,
     which is what `SafeArea` is for.
   -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- iOS meta tags & icons -->
+  <!-- Режим standalone: убираем интерфейс Safari, приложение открывается как нативное -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="plan_schetov">
+
+  <!-- Название под иконкой на Домашнем экране -->
+  <meta name="apple-mobile-web-app-title" content="План счетов РБ">
+
+  <!--
+    Стиль статус-бара:
+    - "black" (было) — полупрозрачная чёрная шторка, контент просвечивает → размытие
+    - "default" (стало) — непрозрачная белая шторка, часы чёрные, без просвечивания
+    - "black-translucent" — полностью прозрачная, контент идёт под неё (full-bleed)
+  -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!--
+    Цвет адресной строки/шторки на Android и iOS 15+.
+    Значение = точный цвет фона приложения (AppTheme.lightCanvas = #F2F2F7),
+    чтобы верхняя полоса с часами сливалась с приложением без резких переходов.
+  -->
+  <meta name="theme-color" content="#F2F2F7">
+
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>plan_schetov</title>
+  <title>План счетов РБ</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>

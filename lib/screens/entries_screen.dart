@@ -307,7 +307,30 @@ class _EntriesScreenState extends State<EntriesScreen> {
     final textColor = isDark ? Colors.white : AppTheme.ink;
     return Scaffold(
       backgroundColor: isDark ? AppTheme.darkCanvas : AppTheme.lightCanvas,
-      appBar: AppBar(title: const Text('Тренировка проводок'), backgroundColor: Colors.transparent, elevation: 0),
+      appBar: AppBar(
+  title: const Text('Тренировка проводок'),
+  backgroundColor: Colors.transparent,
+  elevation: 0,
+  leading: IconButton(
+    icon: const Icon(Icons.arrow_back),
+    onPressed: () {
+      if (gameStarted) {
+        // Остановить игру и вернуться к выбору уровня в том же разделе
+        timer?.cancel();
+        setState(() {
+          gameStarted = false;
+          isAnswered = false;
+          selected = null;
+          dtController.clear();
+          ktController.clear();
+        });
+      } else {
+        // Уже на стартовом экране — выйти в главное меню
+        Navigator.pop(context);
+      }
+    },
+  ),
+),
       body: !gameStarted ? _buildStartScreen(isDark, textColor) : _buildGame(isDark, textColor),
     );
   }

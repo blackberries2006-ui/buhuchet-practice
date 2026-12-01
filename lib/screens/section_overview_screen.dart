@@ -39,36 +39,62 @@ class SectionOverviewScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Верхняя карточка — СПЛОШНОЙ ЦВЕТ РАЗДЕЛА + свечение вокруг иконки
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: info.color.withOpacity(0.15),
+                color: info.color, // ← СПЛОШНОЙ ЦВЕТ РАЗДЕЛА (было withOpacity)
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: info.color.withOpacity(0.3), width: 2),
               ),
               child: Column(
                 children: [
-                  Icon(info.icon, size: 64, color: info.color),
+                  // Иконка со свечением в цвет раздела
+                  Container(
+                    width: 80,
+                    height: 80,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: info.color.withOpacity(0.6), // ← СВЕЧЕНИЕ в цвет раздела
+                          blurRadius: 30,
+                          spreadRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: Icon(info.icon, size: 40, color: info.color),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     sectionName,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textColor),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Счетов в разделе: ${accounts.length}',
-                    style: const TextStyle(fontSize: 14, color: AppTheme.textGrey),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Colors.white70,
+                    ),
                   ),
                   if (isCompleted) ...[
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: AppTheme.success.withOpacity(0.15),
+                        color: Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text('✓ Раздел пройден', style: TextStyle(color: AppTheme.success, fontWeight: FontWeight.bold)),
+                      child: const Text(
+                        '✓ Раздел пройден',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ],
